@@ -323,7 +323,7 @@ h4 {
 
     <p class="description">
      安全を保障するものではありません<br>
-     HTMLも分析されます<br>
+     HTML解析は安全性確認のため一時停止中です<br>
      外部データベースを使って判断するので判定に時間がかかる場合があります
     </p>
 
@@ -698,11 +698,14 @@ if (!response.ok || scanData.status !== "finished") {
 
 
 // URLhausの結果//////////
+// URLhausの結果
 const urlhaus = scanData.urlhaus;
+
+// PhishTankの結果
+const phishtank = scanData.phishtank;
 
 // HTML解析の結果
 const html = scanData.html;
-
 // HTML解析ができたか
 const htmlUnavailable = html?.status !== "checked";
 const htmlRedirect = html?.status === "redirect";
@@ -747,9 +750,21 @@ if (html?.status === "checked") {
 }
 
 // URLhausの確認状況
-// テスト用：URLhausに接続できなかった状態を再現
-const unavailable = urlhaus?.status !== "checked";
+const urlhausUnavailable =
+    urlhaus?.status !== "checked";
 
+// PhishTankの確認状況
+const phishtankUnavailable =
+    phishtank?.status !== "checked" &&
+    phishtank?.status !== "unverified";
+
+// PhishTankに未確認の情報があるか
+const phishtankUnverified =
+    phishtank?.status === "unverified";
+
+// どちらかのデータベースに接続できなかったか
+const unavailable =
+    urlhausUnavailable || phishtankUnavailable;
 // URLhausで危険情報が見つかった場合
 if (urlhaus?.status === "checked" && urlhaus.found === true) {
     a++;
@@ -758,6 +773,33 @@ if (urlhaus?.status === "checked" && urlhaus.found === true) {
 
     reasons.push(
         "マルウェアに関連するURLとしてURLhausに登録されています。"
+    );
+}
+       // PhishTankで確認済みのフィッシングURLが見つかった場合
+if (
+    phishtank?.status === "checked" &&
+    phishtank.found === true
+) {
+    a++;
+
+    warnings.push(
+        "PhishTankでフィッシングURLとして登録されています"
+    );
+
+    reasons.push(
+        "フィッシングサイトとしてPhishTankに登録されています。"
+    );
+}
+
+// PhishTankに未確認の情報がある場合
+if (phishtankUnverified) {
+
+    warnings.push(
+        "PhishTankに登録されていますが、確認が完了していません"
+    );
+
+    reasons.push(
+        "未確認の情報のため、危険性を確定できません。"
     );
 }
 
@@ -784,6 +826,35 @@ if (a > 0) {
 // 画面に表示
 document.getElementById("result").innerHTML = `
     <h2>${safetyResult}</h2>
+    <div class="analysis-box">
+
+    <h3>外部データベース照合結果</h3>
+
+    <p>
+        URLhaus：
+        ${
+            urlhaus?.status === "checked"
+                ? (urlhaus.found ? "⚠ 危険情報あり" : "✓ 登録情報なし")
+                : "確認できませんでした"
+        }
+    </p>
+
+    <p>
+        PhishTank：
+        ${
+            phishtank?.status === "checked"
+                ? (phishtank.found ? "⚠ 登録情報あり" : "✓ 登録情報なし")
+                : phishtank?.status === "unverified"
+                    ? "△ 未確認情報あり"
+                    : "確認できませんでした"
+        }
+    </p>
+
+    <p>
+        ※登録情報が見つからなくても、安全が保証されるわけではありません。
+    </p>
+
+</div>
 
      ${
         html?.title
