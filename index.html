@@ -585,10 +585,12 @@ async function checkUrl() {
     }
 
     let safetyResult;
-    let a = 0;
-    let warnings = [];
-    let url;
-    let reasons = [];
+let a = 0;
+let confirmedThreat = false;
+
+let warnings = [];
+let url;
+let reasons = [];
 
     try {
         // URLを読み取る
@@ -767,7 +769,8 @@ const unavailable =
     urlhausUnavailable || phishtankUnavailable;
 // URLhausで危険情報が見つかった場合
 if (urlhaus?.status === "checked" && urlhaus.found === true) {
-    a++;
+
+    confirmedThreat = true;
 
     warnings.push("URLhausで危険なURLとして登録されています");
 
@@ -780,7 +783,8 @@ if (
     phishtank?.status === "checked" &&
     phishtank.found === true
 ) {
-    a++;
+
+    confirmedThreat = true;
 
     warnings.push(
         "PhishTankでフィッシングURLとして登録されています"
@@ -790,7 +794,6 @@ if (
         "フィッシングサイトとしてPhishTankに登録されています。"
     );
 }
-
 // PhishTankに未確認の情報がある場合
 if (phishtankUnverified) {
 
@@ -804,9 +807,10 @@ if (phishtankUnverified) {
 }
 
 // 最終結果
-if (a > 0) {
+// 最終結果
+if (confirmedThreat) {
 
-    safetyResult = "危険である可能性があります";
+    safetyResult = "危険情報が確認されました";
 
 } else if (unavailable || htmlUnavailable) {
 
