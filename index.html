@@ -764,21 +764,18 @@ if (urlhaus?.status === "checked" && urlhaus.found === true) {
 // 最終結果
 if (a > 0) {
 
-    // 危険情報が見つかった場合
     safetyResult = "危険である可能性があります";
+
+} else if (unavailable || htmlUnavailable) {
+
+    safetyResult = "一部の確認ができませんでした";
 
 } else if (warnings.length > 0) {
 
-    // HTML解析などで注意点が見つかった場合
     safetyResult = "注意が必要な項目が見つかりました";
 
-} else if (unavailable) {
-   
-   safetyResult = "一部の確認ができませんでした";
-   
 } else {
 
-    // 注意点も危険情報も見つからなかった場合
     safetyResult = "危険情報は見つかりませんでした";
 
 }
